@@ -1,0 +1,22 @@
+# BROKEN: Unified Service Tagging labels are on the Deployment, not on the pod template.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: checkout
+  namespace: labs
+  labels:
+    tags.datadoghq.com/env: staging
+    tags.datadoghq.com/service: checkout
+    tags.datadoghq.com/version: "1.4.2"
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: checkout } }
+  template:
+    metadata:
+      labels:
+        app: checkout
+    spec:
+      containers:
+        - name: checkout
+          image: busybox:1.36
+          command: ["sh","-c","while true; do echo \"$(date -Iseconds) INFO checkout order placed\"; sleep 3; done"]

@@ -1,0 +1,17 @@
+# Known-good baseline. Labs break individual pieces of this on purpose.
+datadog:
+  apiKeyExistingSecret: datadog-secret
+  clusterName: tse-k8s-labs          # overridden by up.sh with a per-user name
+  tags:
+    - "team:tse-training"
+  kubelet:
+    tlsVerify: false                  # kind's kubelet certs are self-signed (Lab 2 flips this to true)
+  logs:
+    enabled: true
+    containerCollectAll: false        # Lab 3 relies on per-container opt-in via annotations
+  orchestratorExplorer:
+    enabled: true
+  operator:
+    enabled: false                    # recent chart versions deploy the Datadog Operator by default; it manages nothing here
+clusterAgent:
+  enabled: true

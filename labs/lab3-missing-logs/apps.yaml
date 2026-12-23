@@ -1,0 +1,59 @@
+# shop-web : CORRECT   - annotation on the pod template, container name matches
+# shop-api : BROKEN #1 - annotation on the Deployment metadata (never reaches the pod)
+# shop-worker : BROKEN #2 - annotation on the pod template, but container name mismatch
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shop-web
+  namespace: labs
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: shop-web } }
+  template:
+    metadata:
+      labels: { app: shop-web }
+      annotations:
+        ad.datadoghq.com/web.logs: '[{"source":"shop","service":"shop-web"}]'
+    spec:
+      containers:
+        - name: web
+          image: busybox:1.36
+          command: ["sh","-c","while true; do echo \"$(date -Iseconds) INFO shop-web request ok\"; sleep 2; done"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shop-api
+  namespace: labs
+  annotations:
+    ad.datadoghq.com/api.logs: '[{"source":"shop","service":"shop-api"}]'
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: shop-api } }
+  template:
+    metadata:
+      labels: { app: shop-api }
+    spec:
+      containers:
+        - name: api
+          image: busybox:1.36
+          command: ["sh","-c","while true; do echo \"$(date -Iseconds) INFO shop-api handled order\"; sleep 2; done"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shop-worker
+  namespace: labs
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: shop-worker } }
+  template:
+    metadata:
+      labels: { app: shop-worker }
+      annotations:
+        ad.datadoghq.com/worker.logs: '[{"source":"shop","service":"shop-worker"}]'
+    spec:
+      containers:
+        - name: processor
+          image: busybox:1.36
+          command: ["sh","-c","while true; do echo \"$(date -Iseconds) INFO shop-worker job done\"; sleep 2; done"]

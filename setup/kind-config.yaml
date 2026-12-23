@@ -1,0 +1,7 @@
+# 1 control plane + 2 workers: lets us practice "exec into the Agent on the SAME node as the pod".
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+  - role: worker
+  - role: worker

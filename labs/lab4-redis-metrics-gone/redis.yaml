@@ -1,0 +1,21 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cache
+  namespace: labs
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: cache } }
+  template:
+    metadata:
+      labels: { app: cache }
+      annotations:
+        ad.datadoghq.com/redis.checks: |
+          {"redisdb": {"init_config": {}, "instances": [{"host": "%%host%%", "port": "6380"}]}}
+        ad.datadoghq.com/redis.logs: '[{"source":"redis","service":"cache"}]'
+    spec:
+      containers:
+        - name: redis
+          image: redis:7
+          ports:
+            - containerPort: 6379
